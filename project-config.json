@@ -1,0 +1,111 @@
+{
+  "project_name": "MCP Automation Platform",
+  "version": "1.0.0",
+  "description": "Comprehensive MCP deployment configuration",
+  "deployment": {
+    "fastapi_module": "backend.main:app",
+    "port": 8000,
+    "host": "0.0.0.0"
+  },
+  "structure": {
+    "backend": {
+      "path": "backend",
+      "type": "python_package",
+      "main_file": "main.py",
+      "entry_point": "backend.main:app",
+      "requirements": "backend/requirements.txt",
+      "description": "FastAPI main application"
+    },
+    "mcp_server": {
+      "path": "mcp-server",
+      "type": "python_package",
+      "main_file": "server.py",
+      "entry_point": "mcp_server.server:app",
+      "requirements": "mcp-server/requirements.txt",
+      "description": "MCP tool server implementation",
+      "optional": true
+    },
+    "frontend": {
+      "path": "frontend",
+      "type": "node_app",
+      "main_file": "index.html",
+      "requirements": "frontend/package.json",
+      "build_command": "npm run build",
+      "description": "Vite + React frontend",
+      "optional": true
+    },
+    "local_saver": {
+      "path": "local-saver",
+      "type": "python_app",
+      "main_file": "app.py",
+      "description": "Local data persistence service",
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "python": {
+      "main": "backend/requirements.txt",
+      "test": "backend/tests",
+      "local_mcp": "requirements.local-mcp.txt"
+    },
+    "node": {
+      "main": "frontend/package.json"
+    }
+  },
+  "docker": {
+    "dockerfile": "Dockerfile",
+    "backend_dockerfile": "backend/Dockerfile",
+    "frontend_dockerfile": "frontend/Dockerfile",
+    "mcp_dockerfile": "mcp-server/Dockerfile",
+    "compose_file": "docker-compose.yml",
+    "expose_ports": [8000],
+    "env_files": [".env"]
+  },
+  "services": {
+    "backend": {
+      "port": 8000,
+      "health_check": "/health"
+    }
+  },
+  "directory_structure": {
+    "backend": [
+      "main.py",
+      "config.py",
+      "database.py",
+      "auth.py",
+      "models.py",
+      "schemas.py",
+      "requirements.txt",
+      "Dockerfile",
+      "__init__.py",
+      "routes/",
+      "services/",
+      "tests/"
+    ],
+    "mcp-server": [
+      "server.py",
+      "stdio_server.py",
+      "config.py",
+      "requirements.txt",
+      "Dockerfile",
+      "schemas/",
+      "tools/"
+    ],
+    "frontend": [
+      "index.html",
+      "package.json",
+      "vite.config.js",
+      "Dockerfile",
+      "src/"
+    ]
+  },
+  "deployment_notes": {
+    "note1": "Primary FastAPI app: backend/main.py exports 'app' as ASGI application",
+    "note2": "Run `python -m backend.main` or ASGI server with `backend.main:app`",
+    "note3": "All local imports (routes, services) resolve relative to backend package root",
+    "note4": "Docker build handles requirements.txt installation automatically",
+    "note5": "MCP and frontend are optional companion services, not required for backend deployment",
+    "note6": "Do NOT restructure directories to root - nested layout is correct",
+    "note7": "Dockerfile auto-generates based on this config - no manual Docker edits needed"
+  }
+}

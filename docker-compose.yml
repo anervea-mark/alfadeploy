@@ -1,0 +1,55 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: mcp-backend
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-3-5-sonnet-20241022}
+      DATABASE_URL: sqlite:////app/data/app.db
+      REDIS_URL: ""
+      MCP_SERVICE_URL: http://localhost:8000
+      MCP_API_KEY: ${MCP_API_KEY:-mcp-local-123}
+      MCP_AUTH_MODE: ${MCP_AUTH_MODE:-none}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://alfamcp.grgonline.com}
+      LOCAL_SAVER_URL: ${LOCAL_SAVER_URL:-http://local-saver:9000}
+      LOCAL_SAVER_API_KEY: ${LOCAL_SAVER_API_KEY:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+      DEPLOY_SSH_HOST: ${DEPLOY_SSH_HOST:-}
+      DEPLOY_SSH_PORT: ${DEPLOY_SSH_PORT:-22}
+      DEPLOY_SSH_USER: ${DEPLOY_SSH_USER:-ubuntu}
+      DEPLOY_SSH_KEY_PATH: ${DEPLOY_SSH_KEY_PATH:-}
+      DEPLOY_SSH_PRIVATE_KEY: ${DEPLOY_SSH_PRIVATE_KEY:-}
+      DEPLOY_PUBLIC_HOST: ${DEPLOY_PUBLIC_HOST:-}
+      DEPLOY_PUBLIC_SCHEME: ${DEPLOY_PUBLIC_SCHEME:-http}
+      DEPLOY_BASE_DIR: ${DEPLOY_BASE_DIR:-/opt/mcp-deployments}
+      DEPLOY_PORT_START: ${DEPLOY_PORT_START:-8600}
+      DEPLOY_PORT_END: ${DEPLOY_PORT_END:-8699}
+      DEPLOY_DOCKER_COMMAND: ${DEPLOY_DOCKER_COMMAND:-docker}
+      DEPLOY_CERTBOT_EMAIL: ${DEPLOY_CERTBOT_EMAIL:-}
+      HOSTINGER_API_TOKEN: ${HOSTINGER_API_TOKEN:-}
+      HOSTINGER_API_BASE_URL: ${HOSTINGER_API_BASE_URL:-https://developers.hostinger.com}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./messages.json:/app/messages.json
+      - ./mcp_automation.txt:/app/mcp_automation.txt:ro
+    depends_on:
+      - local-saver
+    restart: unless-stopped
+
+  local-saver:
+    build:
+      context: .
+      dockerfile: local-saver/Dockerfile
+    container_name: local-saver
+    environment:
+      LOCAL_SAVER_API_KEY: ${LOCAL_SAVER_API_KEY:-}
+      LOCAL_SAVER_DATA_DIR: /data
+    ports:
+      - "9000:9000"
+    volumes:
+      - ./local-saver/data:/data
+    restart: unless-stopped

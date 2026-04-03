@@ -1,0 +1,16 @@
+version: "3.9"
+
+services:
+  local-saver:
+    build:
+      context: ..
+      dockerfile: local-saver/Dockerfile
+    container_name: local-saver
+    environment:
+      LOCAL_SAVER_API_KEY: ${LOCAL_SAVER_API_KEY:-}
+      LOCAL_SAVER_DATA_DIR: /data
+    ports:
+      - "9000:9000"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
